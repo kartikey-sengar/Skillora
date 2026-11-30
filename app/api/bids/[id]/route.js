@@ -12,8 +12,9 @@ export async function GET(request, { params }) {
     const session = await auth();
     if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+    const { id } = await params;
     await connectDB();
-    const bid = await Bid.findById(params.id)
+    const bid = await Bid.findById(id)
       .populate('studentId', 'name studentId department capabilityTier skills bio')
       .populate('opportunityId', 'title budget deadline category requiredSkills estimatedHours')
       .populate('reviewedBy', 'name')
@@ -37,11 +38,12 @@ export async function PATCH(request, { params }) {
     const session = await auth();
     if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+    const { id } = await params;
     await connectDB();
     const body = await request.json();
     const { action, reviewNotes } = body;
 
-    const bid = await Bid.findById(params.id)
+    const bid = await Bid.findById(id)
       .populate('opportunityId')
       .populate('studentId', 'name');
 
